@@ -22,6 +22,17 @@ async function bootstrap() {
 
   app.enableCors();
 
+  // Add root route handler
+  app.getHttpAdapter().getInstance().get('/', (req, res) => {
+    res.json({
+      message: 'Welcome to NestJS API',
+      version: '1.0.0',
+      endpoints: {
+        users: '/api/v1/users',
+      },
+    });
+  });
+
   const port = process.env.PORT || 3000;
   await app.listen(port);
   console.log(`Application is running on: http://localhost:${port}`);
