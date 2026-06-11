@@ -1,74 +1,46 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
-  private users = [
-    {
-      id: 1,
-      email: 'john@example.com',
-      firstName: 'John',
-      lastName: 'Doe',
-      password: 'hashed_password',
-      phone: '+1234567890',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ] as Array<{
-    id: number;
-    email: string;
-    firstName: string;
-    lastName: string;
-    password: string;
-    phone?: string;
-    createdAt: Date;
-    updatedAt: Date;
-  }>;
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {}
 
   create(createUserDto: CreateUserDto) {
-    const newUser = {
-      id: this.users.length + 1,
+    const user = this.userRepository.create({
       ...createUserDto,
       password: 'hashed_' + createUserDto.password,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    this.users.push(newUser);
-    return newUser;
+    });
+    return this.userRepository.save(user);
   }
 
   findAll() {
-    return this.users;
+    return this.userRepository.find();
   }
 
   findOne(id: number) {
-    const user = this.users.find((u) => u.id === id);
+    const user = this.userRepository.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
     return user;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    const userIndex = this.users.findIndex((u) => u.id === id);
-    if (userIndex === -1) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-    this.users[userIndex] = {
-      ...this.users[userIndex],
-      ...updateUserDto,
-      updatedAt: new Date(),
-    };
-    return this.users[userIndex];
+  async update(id: number, updateUserDto: UpdateUserDto) {
+    const user = await this.findOne(id);
+    this.userRepository.merge(user, updateUserDto);
+    return this.userRepository.save(user);
   }
 
-  remove(id: number) {
-    const userIndex = this.users.findIndex((u) => u.id === id);
-    if (userIndex === -1) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-    this.users.splice(userIndex, 1);
+  async remove(id: number) {
+    const user = await this.findOne(id);
+    await this.userRepository.remove(user);
     return { message: 'User deleted successfully' };
   }
 }

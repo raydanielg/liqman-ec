@@ -23,7 +23,43 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository with a well-structured backend setup.
+
+## Project Structure
+
+```
+src/
+├── config/              # Configuration files
+│   └── configuration.ts # Environment configuration
+├── common/              # Shared utilities
+│   ├── dto/            # Data Transfer Objects
+│   ├── decorators/     # Custom decorators
+│   ├── filters/        # Exception filters
+│   ├── guards/         # Route guards
+│   └── interceptors/   # Response interceptors
+├── modules/            # Feature modules
+│   └── users/          # Users module example
+│       ├── dto/        # User DTOs
+│       ├── entities/   # TypeORM entities
+│       ├── users.controller.ts
+│       ├── users.service.ts
+│       └── users.module.ts
+├── app.controller.ts   # Root controller
+├── app.service.ts      # Root service
+├── app.module.ts       # Root module
+└── main.ts             # Application entry point
+```
+
+## Features
+
+- **Environment Configuration**: Using `@nestjs/config` for managing environment variables
+- **Validation**: DTO validation with `class-validator` and `class-transformer`
+- **Global Exception Filter**: Centralized error handling
+- **Response Interceptor**: Standardized API response format
+- **CORS Enabled**: Cross-origin resource support
+- **TypeORM Integration**: PostgreSQL database support with automatic synchronization in development
+- **Modular Architecture**: Feature-based module structure
+- **Users Module**: Complete CRUD example with TypeORM
 
 ## Project setup
 
